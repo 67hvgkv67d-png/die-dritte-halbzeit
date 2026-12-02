@@ -16,6 +16,8 @@
 
 .controls,
 .controls *,
+body[data-mode="play"] .ticker,
+body[data-mode="play"] .ticker *,
 #touch,
 #touch * {
   -webkit-user-select: none;
