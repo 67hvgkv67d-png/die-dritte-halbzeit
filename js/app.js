@@ -62,6 +62,8 @@
     if(mode==='play' && (Object.values(opt.keys).includes(e.code)||e.code.startsWith('Arrow'))){e.preventDefault();held.add(e.code);if(!e.repeat&&e.code===opt.keys.hit)queuedHit=true;}
   });
   window.addEventListener('keyup',e=>held.delete(e.code));
+  // Safari kann bei längerem Drücken ein Kontextmenü auslösen.
+  $('touch').addEventListener('contextmenu', event => event.preventDefault());
   for(const b of document.querySelectorAll('[data-d]')){
     b.setAttribute('aria-label',names[b.dataset.d]);b.onpointerdown=e=>{if(mode!=='play')return;e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.d);if(b.dataset.d==='hit')queuedHit=true;};
     b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>touch.delete(e.pointerId);

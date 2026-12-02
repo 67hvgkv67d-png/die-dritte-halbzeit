@@ -12,8 +12,19 @@
   justify-content: space-between;
   margin: 12px 0;
   touch-action: none;
+}
+
+.controls,
+.controls *,
+#touch,
+#touch * {
   -webkit-user-select: none;
   user-select: none;
+}
+
+#touch,
+#touch * {
+  -webkit-touch-callout: none;
 }
 
 .dpad {
