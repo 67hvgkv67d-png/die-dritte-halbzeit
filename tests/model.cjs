@@ -70,3 +70,15 @@ test('Bejubelte Treffer bauen eine Serie auf, die eine Kontrolle beendet',()=>{
   assert.equal(s.comboTime,0);
   assert.equal(s.bestCombo,2);
 });
+
+test('Blocksperre leert den Fansektor und zählt abwandernde Fans einmal',()=>{
+  const s=quiet();
+  s.good=76;
+  Match.step(s,.01,idle);
+  assert.equal(s.blockClosed,false);
+  s.good=75;
+  Match.step(s,.01,idle);
+  assert.equal(s.blockClosed,true);
+  for(let i=0;i<60;i++)Match.step(s,.02,idle);
+  assert.equal(s.departed,s.people.filter(n=>n.role==='fan'||n.role==='zuschauer').length);
+});

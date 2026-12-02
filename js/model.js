@@ -10,11 +10,17 @@ const Match = (() => {
   }
   function create(){
     const crowd=roles.map(person);
+    const spectators=[
+      {x:347,y:179,flag:true,style:3},
+      {x:391,y:191,hijab:true,style:1},
+      {x:405,y:176,wheelchair:true,style:2}
+    ];
+    spectators.forEach((traits,i)=>crowd.push({...person('zuschauer',roles.length+i),...traits}));
     const openingPositions=[[282,232],[360,213],[330,258],[289,194]];
     openingPositions.forEach(([x,y],i)=>Object.assign(crowd[i],{x,y}));
     return {player:{...person('spieler',0),x:318,y:219},people:crowd,
       rep:0,good:100,heat:0,checks:0,hurt:0,remaining:60,elapsed:0,cool:0,
-      swing:0,swingAngle:0,combo:0,comboTime:0,bestCombo:0,shake:0,grace:0,radio:0,silence:0,banner:0,banners:0,nextBanner:10,ticker:8,fx:[],over:false,events:[]};
+      swing:0,swingAngle:0,combo:0,comboTime:0,bestCombo:0,blockClosed:false,departed:0,photos:0,bannerTopic:0,shake:0,grace:0,radio:0,silence:0,banner:0,banners:0,nextBanner:10,ticker:8,fx:[],over:false,events:[]};
   }
   function move(p,x,y,speed,dt){
     const len=Math.max(1,Math.hypot(x,y));
@@ -27,7 +33,7 @@ const Match = (() => {
   function strike(s){
     s.cool=.46;s.swing=.3;
     const p=s.player;
-    const n=s.people.filter(n=>!n.away && ['passant','gast','fan','ultra'].includes(n.role) && dist(p,n)<29)
+    const n=s.people.filter(n=>!n.away && !n.departed && ['passant','gast','fan','ultra'].includes(n.role) && dist(p,n)<29)
       .sort((a,b)=>dist(p,a)-dist(p,b))[0];
     s.swingAngle=n?Math.atan2(n.y-p.y,n.x-p.x):p.heading||0;
     if(!n){message(s,'swing','');return;}
@@ -45,8 +51,14 @@ const Match = (() => {
     }
     const bonus=cheers?5*Math.min(s.combo,4):0;
     s.rep+=bonus;
-    s.fx.push({x:n.x,y:n.y-19,label:'+'+(score+bonus)+' / −'+loss,life:.95,impact:true});
+    s.fx.push({x:n.x,y:n.y-19,gain:score+bonus,loss,life:.95,impact:true});
     const applause=s.combo>1?s.combo+'× Beifall in Folge.':'Die Clique klatscht.';
+    const photographer=s.people.find(other=>other.role==='presse'&&dist(n,other)<64);
+    if(photographer){
+      s.photos++;
+      s.fx.push({x:photographer.x,y:photographer.y-27,photo:true,life:1.2});
+      message(s,'photo','Pressefoto: Die Aktion ist dokumentiert.');
+    }
     message(s,cheers?'cheer':'hit',cheers?applause+' Das Fanradio verstummt.':'Das Fanradio unterbricht die Übertragung.');
   }
   const lines=['Die Aufarbeitung wurde angekündigt.','Fairplay wurde vorübergehend deaktiviert.','Die Szene nennt es Tradition.','Das Fanradio meldet: Der Ball ist rund.','Die Eintrittskarte gilt auch für Fußball.'];
@@ -60,20 +72,33 @@ const Match = (() => {
     // Das Spruchband ist eine befristete Gruppenentscheidung an einem fiktiven Ort.
     if(s.elapsed>=s.nextBanner){
       s.nextBanner+=18;s.banner=7;
-      const topic=s.nextBanner%36===28?'Frauen im Block':'queere Gästefans';
-      message(s,'banner','Spruchband gegen '+topic+'. Am Banner: Aktion zum Mitgrölen.');
+      s.bannerTopic=Math.round((s.nextBanner-28)/18)%3;
+      const topic=['Frauen im Block','queere Gästefans','einen Gästespieler'][s.bannerTopic];
+      message(s,'banner',(topic==='einen Gästespieler'?'Rassistisches Spruchband gegen ':'Spruchband gegen ')+topic+'. Am Banner: Aktion zum Mitgrölen.');
     }
     if(s.banner){
       s.banner=Math.max(0,s.banner-dt);
       if(input.hit && !s.cool && dist(s.player,{x:320,y:214})<31){
         s.banner=0;s.banners++;s.rep+=20;s.good=Math.max(0,s.good-8);
         s.silence=5;s.heat=Math.min(5,s.heat+1);s.cool=.65;
-        s.fx.push({x:320,y:194,label:'CHOR +20',life:.8});
+        s.fx.push({x:320,y:194,gain:20,loss:8,life:.95});
         message(s,'chor','Der Block zählt die Lautstärke. Die Reporterin streicht ihr Interview.');
       }else if(!s.banner)message(s,'ticker','Das Spruchband hängt schief. Der Chor verpasst seinen Einsatz.');
     }
     if(input.hit && !s.cool)strike(s);
+    if(!s.blockClosed && s.good<=75){
+      s.blockClosed=true;
+      for(const fan of s.people.filter(n=>n.role==='fan'||n.role==='zuschauer'))fan.leaving=true;
+      message(s,'ticker','Teilweise Blocksperre. Friedliche Fans drehen um.');
+    }
     for(const n of s.people){
+      if(n.departed)continue;
+      if(n.leaving && !n.away){
+        const direction=n.exitDirection??=(n.x<320?-1:1);
+        move(n,direction,0,85,dt);
+        if(n.x===8||n.x===632){n.departed=true;s.departed++;}
+        continue;
+      }
       if(n.away){n.away=Math.max(0,n.away-dt);if(!n.away)Object.assign(n,person(n.role,n.index));continue;}
       const p=s.player,d=dist(p,n),dx=(p.x-n.x)/(d||1),dy=(p.y-n.y)/(d||1);
       n.turn-=dt;

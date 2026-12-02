@@ -12,7 +12,7 @@ Für einen Test am Handy im selben WLAN kann ein Rechner mit Python im Projektor
 
 Der gelbe Pfeil markiert deine Figur. Bewege dich zwischen Gästefans mit gestreiften Trikots, friedlichen Heimfans, Passanten, Clique, Presse, Ordnern und Polizeifiguren. Der Vorplatz ist frei erfunden. Eine Runde umfasst 60 Spielsekunden oder drei Kontrollen.
 
-| Eingabe | Bewegung | Schaumstoffkeule / beim Spruchband mitgrölen | Pause / weiter |
+| Eingabe | Bewegung | Comic-Schlag / beim Spruchband mitgrölen | Pause / weiter |
 | --- | --- | --- | --- |
 | Tastatur | WASD oder Pfeile | Leertaste | P oder Escape |
 | Handy | Virtueller Joystick | Aktion | Pause |
@@ -30,14 +30,17 @@ Im Start- und Abschlussmenü startet auch der untere Gamepad-Knopf eine Runde. D
 | Beim diskriminierenden Spruchband mitgrölen | +20 | −8 |
 | Polizeikontrolle | −30 | 0 |
 
-Jeder weitere bejubelte Treffer innerhalb von fünf Spielsekunden steigert den Bonus um fünf bis maximal 20 Punkte. Eine Kontrolle beendet die Serie. Zu Beginn liegt das Gemeinwohl bei 100. Nach zehn Spielsekunden entrollt die Clique ihr erstes Spruchband in der Mitte des Platzes. Du kannst innerhalb von sieben Sekunden einstimmen oder weitergehen. Im Ticker steht, gegen wen das Banner gerichtet ist. Die fiktiven Episoden greifen Sexismus und Queerfeindlichkeit auf. Das Spiel zitiert die Parolen nicht. Vorfälle unterbrechen die Übertragung des fiktiven Fanradios. Sich überschneidende Unterbrechungen zählen in der Bilanz nur einmal.
+Jeder weitere bejubelte Treffer innerhalb von fünf Spielsekunden steigert den Bonus um fünf bis maximal 20 Punkte. Eine Kontrolle beendet die Serie. Zu Beginn liegt das Gemeinwohl bei 100. Nach zehn Spielsekunden entrollt die Clique ihr erstes Spruchband in der Mitte des Platzes. Du kannst innerhalb von sieben Sekunden einstimmen oder weitergehen. Im Ticker steht, gegen wen das Banner gerichtet ist. Die fiktiven Episoden greifen Sexismus, Queerfeindlichkeit und Rassismus auf. Bei 75 Gemeinwohlpunkten oder weniger wird ein Tribünenabschnitt gesperrt. Friedliche Fans drehen um und verlassen sichtbar den Vorplatz. Die Regenbogenfahne macht das queerfeindliche Spruchband auf dem Platz erkennbar. Ein Treffer in Sichtweite der Presse wird fotografiert. Die Schlussbilanz zählt die Fotos und die umgekehrten Fans. Das Spiel zitiert die Parolen nicht. Vorfälle unterbrechen die Übertragung des fiktiven Fanradios. Sich überschneidende Unterbrechungen zählen in der Bilanz nur einmal.
 
-Am Sendewagen arbeiten eine Reporterin mit Kopftuch und eine Kollegin im Rollstuhl. Sie gehören zum Alltag dieses Spieltags. Die Regeln bewerten Handlungen und Spielrollen. Ermittlungen, Behinderung, Religion und Geschlecht liefern keine persönlichen Trefferboni. Fahndung reicht von null bis fünf. Die satirischen Polizeifiguren wechseln zwischen Streife, Ignorieren und Verfolgung.
+Am Sendewagen arbeiten eine Reporterin mit Kopftuch und eine Kollegin im Rollstuhl. Sie gehören zum Alltag dieses Spieltags. Die Regeln bewerten Handlungen und Spielrollen. Behinderung, Religion, Hautfarbe und Geschlecht verändern die Punktevergabe nicht. Fahndung reicht von null bis fünf. Die satirischen Polizeifiguren wechseln zwischen Streife, Ignorieren und Verfolgung.
 
 ## Recherchehintergrund · Stand 2. Dezember 2026
 
 - Ende November berichtete AP über Durchsuchungen und Ermittlungen gegen Angehörige von „Ultras Dynamo“. Gegenstand ist unter anderem der Verdacht der Beteiligung an einer kriminellen Vereinigung. Der Stand ist ein Ermittlungsverfahren. Der im Spiel erfundene Zusammenhang zwischen Gewalt und Anerkennung knüpft an das von der Staatsanwaltschaft beschriebene mutmaßliche Streben nach Respekt und Einschüchterung an. [Associated Press](https://apnews.com/article/d43bc4134051d06d61ac10258ad4b4a1) · [Ermittlungsstand der Staatsanwaltschaft](https://medienservice.sachsen.de/medien/news/1101527)
 - Queer.de berichtete über die Anklage im Zusammenhang mit herabwürdigenden Spruchbändern beim Spiel gegen Aue im März 2023. Ein früheres DFB-Sportgerichtsurteil dokumentiert auch sexistische Banner. Diese Vorfälle bilden den Hintergrund für die fiktive Entscheidung am Spruchband. Die Rollen am Fanradio sind erfunden. [Bericht von queer.de](https://www.queer.de/detail.php?article_id=48513) · [DFB-Sportgericht, 21. November 2019](https://www.dfb.de/fileadmin/_dfbdam/215106-21.11.2019_SG_Dynamo_Dresden.pdf)
+
+- Nach den Ausschreitungen beim Heimspiel gegen Hertha BSC im April 2026 wurde das Spiel für 19 Minuten unterbrochen. Der DFB verhängte Geldstrafen und einen teilweisen Zuschauerausschluss. Die Sportschau berichtete auch über das bestätigte Urteil und die Folgen für den nächsten Heimauftakt. Die fiktive Blocksperre im Spiel greift diese Folgen auf. [DFB-Sportgericht](https://www.dfb.de/news/geldstrafen-zuschauerteilausschluss-und-auflagen-fuer-dresden-und-hertha/) · [Sportschau](https://www.sportschau.de/regional/mdr/dynamo-dresden-hertha-teilausschluss%2Cdfb-bundesgericht-102.html)
+- Beim Heimspiel gegen Düsseldorf im November 2025 beleidigte ein Zuschauer den Fortuna-Spieler Emmanuel Iyoha rassistisch. Das fiktive Spruchband gegen einen Gästespieler greift das Thema auf. [DFB zum Rassismusvorfall](https://www.dfb.de/news/lob-fuer-schiedsrichter-und-vereine-nach-rassismusvorfall-in-2-bundesliga/)
 
 ## Aufbau und technische Entscheidungen
 

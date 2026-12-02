@@ -29,14 +29,14 @@
     el('h2',m==='end'?'Spieltag beendet.':m==='paused'?'Pause.':'Stadionvorplatz');
     if(m==='end'){
       const dl=el('dl','');
-      for(const [k,v] of Object.entries({'Szenereputation':state.rep,'Gemeinwohl':state.good,'Geschädigte Personen':state.hurt,'Polizeikontrollen':state.checks,'Mitgegrölt':state.banners+' ×','Längste Beifallsserie':state.bestCombo+' ×','Fanradio stumm':Math.round(state.radio)+' s','Vereinsimage':state.good===100?'intakt':state.good>65?'angekratzt':'desolat','Sportlicher Beitrag':'0 Tore'})){
+      for(const [k,v] of Object.entries({'Szenereputation':state.rep,'Gemeinwohl':state.good,'Geschädigte Personen':state.hurt,'Polizeikontrollen':state.checks,'Mitgegrölt':state.banners+' ×','Längste Beifallsserie':state.bestCombo+' ×','Pressefotos':state.photos,'Blocksperre':state.blockClosed?'verhängt':'keine','Umgekehrte Fans':state.departed,'Fanradio stumm':Math.round(state.radio)+' s','Vereinsimage':state.good===100?'intakt':state.good>65?'angekratzt':'desolat','Sportlicher Beitrag':'0 Tore'})){
         const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);
       }
     }else el('p',m==='paused'?'Der Spieltag wartet.':'Deine Clique zählt Respekt. Der Vorplatz zahlt.');
     const b=el('button',m==='end'?'↻ Neuer Spieltag':m==='paused'?'▶ Weiterspielen':'▶ Spiel starten');b.className='primary';b.onclick=m==='paused'?()=>change('play'):start;
     if(m==='end'||m==='paused')b.focus({preventScroll:true});
   }
-  function start(){Sound.enable();Sound.reset();state=Match.create();change('play');Sound.announce(opt);$('news').textContent='Du trägst den gelben Pfeil. Mit Aktion schwingst du die Schaumstoffkeule.';}
+  function start(){Sound.enable();Sound.reset();state=Match.create();change('play');Sound.announce(opt);$('news').textContent='Du trägst den gelben Pfeil. Aktion löst einen kurzen Comic-Schlag aus.';}
   function pause(){if(dialog.open)return;if(mode==='play')change('paused');else if(mode==='paused')change('play');}
   $('pause').onclick=pause;
   $('mute').onclick=()=>{Sound.enable();opt.mute=!opt.mute;if(opt.mute)Sound.stopSpeech();save();labels();};
@@ -107,6 +107,38 @@
   };
   action.onclick=event=>{if(mode==='play'&&event.detail===0)queuedHit=true;};
   const hide=()=>{if(mode==='play')change('paused');};window.addEventListener('blur',hide);document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();});
+  const feedback=$('hit-feedback'),scoreElements=new Map();
+  function drawScores(camera){
+    const visible=new Set();
+    for(const effect of mode==='play'||mode==='paused'?state.fx:[]){
+      const x=(effect.x-camera.camX)/camera.width;
+      const y=(effect.y-camera.camY-17*(1-effect.life))/camera.height;
+      if(x<0||x>1||y<0||y>1)continue;
+      visible.add(effect);
+      let label=scoreElements.get(effect);
+      if(!label){
+        label=document.createElement('span');
+        label.className='hit-score';
+        if(effect.photo){
+          label.classList.add('photo-feedback');
+          label.textContent='PRESSEFOTO';
+        }else{
+          label.textContent='+'+effect.gain;
+          const loss=document.createElement('span');
+          loss.className='loss';
+          loss.textContent='−'+effect.loss;
+          label.append(loss);
+        }
+        feedback.append(label);
+        scoreElements.set(effect,label);
+      }
+      label.style.left='clamp(43px, '+(100*x)+'%, calc(100% - 43px))';
+      label.style.top=100*y+'%';
+    }
+    for(const [effect,label] of scoreElements){
+      if(!visible.has(effect)){label.remove();scoreElements.delete(effect);}
+    }
+  }
   function frame(t){
     const dt=Math.min(.06,(t-last)/1000);last=t;
     let pad;try{pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);}catch{}
@@ -123,7 +155,7 @@
       for(const e of state.events){if(e.line)$('news').textContent=e.line;Sound.fx(opt,e.kind);}
       Sound.music(opt,state.elapsed);if(state.over)change('end');
     }
-    Art.draw(canvas,state,opt,mode!=='menu',mode==='play'||mode==='paused');
+    drawScores(Art.draw(canvas,state,opt,mode!=='menu',mode==='play'||mode==='paused'));
     $('rep').textContent=(state.rep<0?'−':'')+String(Math.abs(state.rep)).padStart(3,'0');$('good').textContent=state.good;
     $('heat').textContent='★'.repeat(state.heat)+'☆'.repeat(5-state.heat);$('heat').setAttribute('aria-label',state.heat+' von 5');
     const sec=Math.ceil(state.remaining);$('time').textContent=sec===60?'01:00':'00:'+String(sec).padStart(2,'0');
