@@ -59,6 +59,8 @@ Für weitere Schauplätze können zunächst Rollenaufstellung, Weltgrenzen und K
 
 ## Test und Veröffentlichung
 
+Die im Startmenü sichtbare Versionsnummer steht in der Masthead-Zeile von index.html. Bei einer neuen Veröffentlichung dort erhöhen und die Einzeldatei bei Bedarf neu erzeugen.
+
 Im Projektordner `node --test tests/model.cjs` ausführen. Der Test umfasst Rundendauer, Weltgrenzen, Abklingzeit, Nachrücken, Cliquenbonus, Spruchband-Entscheidung und die dritte Kontrolle. Node wird nur für diesen Test benötigt.
 
 Für GitHub Pages die Projektdateien einschließlich audio/, css/, js/ und .nojekyll in ein GitHub-Repository übernehmen. Als Pages-Quelle den Branch main und das Stammverzeichnis wählen. Alle Asset-Pfade sind relativ, auch für eine Projektseite unter /repository-name/. Das Projekt wurde lokal vorbereitet. Eine öffentliche Spieladresse entsteht erst durch die Veröffentlichung.
