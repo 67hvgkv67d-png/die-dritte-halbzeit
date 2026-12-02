@@ -82,3 +82,20 @@ test('Blocksperre leert den Fansektor und zählt abwandernde Fans einmal',()=>{
   for(let i=0;i<60;i++)Match.step(s,.02,idle);
   assert.equal(s.departed,s.people.filter(n=>n.role==='fan'||n.role==='zuschauer').length);
 });
+
+test('Zuschauer verwenden unabhängig vom Aussehen dieselben Trefferregeln',()=>{
+  for(const trait of ['flag','hijab','wheelchair']){
+    const s=quiet();
+    const spectator=s.people.find(n=>n[trait]);
+    const style=spectator.style;
+    Object.assign(spectator,{x:s.player.x+10,y:s.player.y});
+    Match.step(s,.01,act);
+    assert.equal(s.rep,10);
+    assert.equal(s.good,95);
+    assert(spectator.away>0);
+    for(let i=0;i<320;i++)Match.step(s,.01,idle);
+    assert.equal(spectator.away,0);
+    assert.equal(spectator[trait],true);
+    assert.equal(spectator.style,style);
+  }
+});

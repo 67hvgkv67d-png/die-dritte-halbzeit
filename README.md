@@ -10,7 +10,7 @@ Für einen Test am Handy im selben WLAN kann ein Rechner mit Python im Projektor
 
 ## Einen Spieltag spielen
 
-Der gelbe Pfeil markiert deine Figur. Bewege dich zwischen Gästefans mit gestreiften Trikots, friedlichen Heimfans, Passanten, Clique, Presse, Ordnern und Polizeifiguren. Der Vorplatz ist frei erfunden. Eine Runde umfasst 60 Spielsekunden oder drei Kontrollen.
+Der gelbe Pfeil markiert deine Figur. Bewege dich zwischen Gästefans mit blau-weißen Schals und gestreiften Trikots, friedlichen Heimfans, Passanten, Clique, Presse, Ordnern und Polizeifiguren. Der Vorplatz ist frei erfunden. Eine Runde umfasst 60 Spielsekunden oder drei Kontrollen.
 
 | Eingabe | Bewegung | Comic-Schlag / beim Spruchband mitgrölen | Pause / weiter |
 | --- | --- | --- | --- |

@@ -33,7 +33,7 @@ const Match = (() => {
   function strike(s){
     s.cool=.46;s.swing=.3;
     const p=s.player;
-    const n=s.people.filter(n=>!n.away && !n.departed && ['passant','gast','fan','ultra'].includes(n.role) && dist(p,n)<29)
+    const n=s.people.filter(n=>!n.away && !n.departed && ['passant','gast','fan','ultra','zuschauer'].includes(n.role) && dist(p,n)<29)
       .sort((a,b)=>dist(p,a)-dist(p,b))[0];
     s.swingAngle=n?Math.atan2(n.y-p.y,n.x-p.x):p.heading||0;
     if(!n){message(s,'swing','');return;}
@@ -99,7 +99,18 @@ const Match = (() => {
         if(n.x===8||n.x===632){n.departed=true;s.departed++;}
         continue;
       }
-      if(n.away){n.away=Math.max(0,n.away-dt);if(!n.away)Object.assign(n,person(n.role,n.index));continue;}
+      if(n.away){
+        n.away=Math.max(0,n.away-dt);
+        if(!n.away){
+          if(n.leaving){
+            n.departed=true;
+            s.departed++;
+          }else{
+            Object.assign(n,person(n.role,n.index),{style:n.style});
+          }
+        }
+        continue;
+      }
       const p=s.player,d=dist(p,n),dx=(p.x-n.x)/(d||1),dy=(p.y-n.y)/(d||1);
       n.turn-=dt;
       if(n.turn<=0){n.turn=random(.7,3);n.dir=random(0,6.28);}
