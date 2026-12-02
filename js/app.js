@@ -29,14 +29,14 @@
     el('h2',m==='end'?'Spieltag beendet.':m==='paused'?'Pause.':'Stadionvorplatz');
     if(m==='end'){
       const dl=el('dl','');
-      for(const [k,v] of Object.entries({'Szenereputation':state.rep,'Gemeinwohl':state.good,'Geschädigte Personen':state.hurt,'Polizeikontrollen':state.checks,'Mitgegrölt':state.banners+' ×','Längste Beifallsserie':state.bestCombo+' ×','Pressefotos':state.photos,'Blocksperre':state.blockClosed?'verhängt':'keine','Umgekehrte Fans':state.departed,'Fanradio stumm':Math.round(state.radio)+' s','Vereinsimage':state.good===100?'intakt':state.good>65?'angekratzt':'desolat','Sportlicher Beitrag':'0 Tore'})){
+      for(const [k,v] of Object.entries({'Szenereputation':state.rep,'Gemeinwohl':state.good,'Geschädigte Personen':state.hurt,'Crew-Aktionen':state.assists,'Polizeikontrollen':state.checks,'Mitgegrölt':state.banners+' ×','Längste Beifallsserie':state.bestCombo+' ×','Pressefotos':state.photos,'Blocksperre':state.blockClosed?'verhängt':'keine','Umgekehrte Fans':state.departed,'Fanradio stumm':Math.round(state.radio)+' s','Vereinsimage':state.good===100?'intakt':state.good>65?'angekratzt':'desolat','Sportlicher Beitrag':'0 Tore'})){
         const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);
       }
     }else el('p',m==='paused'?'Der Spieltag wartet.':'Deine Clique zählt Respekt. Der Vorplatz zahlt.');
     const b=el('button',m==='end'?'↻ Neuer Spieltag':m==='paused'?'▶ Weiterspielen':'▶ Spiel starten');b.className='primary';b.onclick=m==='paused'?()=>change('play'):start;
     if(m==='end'||m==='paused')b.focus({preventScroll:true});
   }
-  function start(){Sound.enable();Sound.reset();state=Match.create();change('play');Sound.announce(opt);$('news').textContent='Du trägst den gelben Pfeil. Aktion löst einen kurzen Comic-Schlag aus.';}
+  function start(){Sound.enable();Sound.reset();state=Match.create();change('play');Sound.announce(opt);$('news').textContent='Du trägst den gelben Pfeil. Lauf zu einer Figur mit Pluszeichen, um die Crew zu vergrößern.';}
   function pause(){if(dialog.open)return;if(mode==='play')change('paused');else if(mode==='paused')change('play');}
   $('pause').onclick=pause;
   $('mute').onclick=()=>{Sound.enable();opt.mute=!opt.mute;if(opt.mute)Sound.stopSpeech();save();labels();};
@@ -123,6 +123,7 @@
           label.classList.add('photo-feedback');
           label.textContent='PRESSEFOTO';
         }else{
+          if(effect.assist)label.classList.add('crew-feedback');
           label.textContent='+'+effect.gain;
           const loss=document.createElement('span');
           loss.className='loss';
@@ -156,6 +157,7 @@
       Sound.music(opt,state.elapsed);if(state.over)change('end');
     }
     drawScores(Art.draw(canvas,state,opt,mode!=='menu',mode==='play'||mode==='paused'));
+    $('crew-count').textContent=state.crew.length;
     $('rep').textContent=(state.rep<0?'−':'')+String(Math.abs(state.rep)).padStart(3,'0');$('good').textContent=state.good;
     $('heat').textContent='★'.repeat(state.heat)+'☆'.repeat(5-state.heat);$('heat').setAttribute('aria-label',state.heat+' von 5');
     const sec=Math.ceil(state.remaining);$('time').textContent=sec===60?'01:00':'00:'+String(sec).padStart(2,'0');

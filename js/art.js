@@ -53,7 +53,26 @@ const Art=(()=>{
     if((n.role==='radio' && n.style===2)||n.wheelchair){r(x-7,y-9,3,8,ink);r(x-7,y-7,10,7,ink);r(x-5,y-6,6,4,'#b3c0ac');r(x+5,y-3,3,3,ink);}
     if(n.role==='radio'){r(x+5,y-18,2,6,ink);r(x+4,y-19,4,3,'#45514a');}
     if(n.flag){r(x+6,y-31,2,20,ink);rainbow(x+8,y-31,15);}
+    if(n.role==='ultra'){
+      if(n.crewSlot===undefined){
+        r(x-5,y-37,11,11,'#232a23');r(x-3,y-33,7,3,'#ffdc62');r(x-1,y-35,3,7,'#ffdc62');
+      }else{
+        r(x-5,y-33,5,4,'#ffdc62');r(x+1,y-33,5,4,'#ffdc62');
+      }
+    }
     if(player){poly([[x-4,y-30],[x+4,y-30],[x,y-26]],'#ffe158');}
+  }
+  function drawSwing(p,duration,angle){
+    const progress=1-duration/.3;
+    const extension=progress<.22?-2:progress<.66?11:5;
+    const facing=Math.cos(angle)<-.1?-1:1;
+    const shoulder={x:p.x+4*facing,y:p.y-13};
+    const fistX=shoulder.x+facing*6+Math.cos(angle)*extension;
+    const fistY=shoulder.y+Math.sin(angle)*extension+(progress<.22?-4:0);
+    c.strokeStyle='#242c29';c.lineWidth=6;c.beginPath();c.moveTo(shoulder.x,shoulder.y);
+    c.lineTo(fistX,fistY);c.stroke();
+    c.strokeStyle='#5e5a44';c.lineWidth=3;c.stroke();
+    r(fistX-2,fistY-2,5,5,'#d59d75');
   }
   function draw(canvas,s,opt,active,full){
     const box=canvas.getBoundingClientRect();
@@ -73,7 +92,11 @@ const Art=(()=>{
       const recoil=(3-n.away)*46;
       return {...n,x:n.x+n.recoilX*recoil,y:n.y+n.recoilY*recoil-Math.sin((3-n.away)*9)*7};
     });
-    const group=[...crowd,s.player,{role:'radio',x:433,y:157,style:1,walk:0,face:1},{role:'radio',x:453,y:159,style:2,walk:0,face:-1}];
+    const allies=crowd.filter(n=>n.crewSlot!==undefined && n.swing).map(n=>{
+      const lunge=Math.sin(Math.PI*(1-n.swing/.3))*12;
+      return {...n,x:n.x+Math.cos(n.swingAngle)*lunge,y:n.y+Math.sin(n.swingAngle)*lunge};
+    });
+    const group=[...crowd.filter(n=>n.crewSlot===undefined||!n.swing),...allies,s.player,{role:'radio',x:433,y:157,style:1,walk:0,face:1},{role:'radio',x:453,y:159,style:2,walk:0,face:-1}];
     group.sort((a,b)=>a.y-b.y).forEach(n=>sprite(n,n===s.player));
     if(s.banner){r(287,183,66,15,'#34392e');word('SPRUCHBAND',290,194,10,'#ffd13d');r(290,198,2,17,'#514c39');r(349,198,2,17,'#514c39');
       if(s.bannerTopic===1){
@@ -87,19 +110,8 @@ const Art=(()=>{
       r(298,62,90,16,'#282d26');
       word('BLOCK GESPERRT',300,73,9,'#ffdb54');
     }
-    const p=s.player;
-    if(s.swing){
-      const progress=1-s.swing/.3;
-      const extension=progress<.22?-2:progress<.66?11:5;
-      const facing=Math.cos(s.swingAngle)<-.1?-1:1;
-      const shoulder={x:p.x+4*facing,y:p.y-13};
-      const fistX=shoulder.x+facing*6+Math.cos(s.swingAngle)*extension;
-      const fistY=shoulder.y+Math.sin(s.swingAngle)*extension+(progress<.22?-4:0);
-      c.strokeStyle='#242c29';c.lineWidth=6;c.beginPath();c.moveTo(shoulder.x,shoulder.y);
-      c.lineTo(fistX,fistY);c.stroke();
-      c.strokeStyle='#5e5a44';c.lineWidth=3;c.stroke();
-      r(fistX-2,fistY-2,5,5,'#d59d75');
-    }
+    if(s.swing)drawSwing(s.player,s.swing,s.swingAngle);
+    for(const member of allies)drawSwing(member,member.swing,member.swingAngle);
     for(const f of s.fx){
       if(f.impact && opt.flash && f.life>.72)word('✦',f.x-5,f.y+5,18,'#fff0ac');
       if(f.impact && f.life>.68){

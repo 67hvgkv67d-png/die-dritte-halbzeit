@@ -10,7 +10,7 @@ Für einen Test am Handy im selben WLAN kann ein Rechner mit Python im Projektor
 
 ## Einen Spieltag spielen
 
-Der gelbe Pfeil markiert deine Figur. Bewege dich zwischen Gästefans mit blau-weißen Schals und gestreiften Trikots, friedlichen Heimfans, Passanten, Clique, Presse, Ordnern und Polizeifiguren. Der Vorplatz ist frei erfunden. Eine Runde umfasst 60 Spielsekunden oder drei Kontrollen.
+Der gelbe Pfeil markiert deine Figur. Laufe nah an Hooligans mit einem gelben Pluszeichen vorbei, damit sie sich dir anschließen. Bis zu drei folgen dir. Steht ein Crew-Mitglied beim Treffer nah genug, schlägt es mit. Die Trefferanzeige markiert den Beitrag mit „Crew“. Bewege dich zwischen Gästefans mit blau-weißen Schals und gestreiften Trikots, friedlichen Heimfans, Passanten, Clique, Presse, Ordnern und Polizeifiguren. Der Vorplatz ist frei erfunden. Eine Runde umfasst 60 Spielsekunden oder drei Kontrollen.
 
 | Eingabe | Bewegung | Comic-Schlag / beim Spruchband mitgrölen | Pause / weiter |
 | --- | --- | --- | --- |
@@ -28,6 +28,7 @@ Im Start- und Abschlussmenü startet auch der untere Gamepad-Knopf eine Runde. D
 | Anderer gewerteter Comic-Treffer | +10 | −5 |
 | Cliquenmitglied bejubelt den Treffer | zusätzlich +5 bis +20 | im Treffer enthalten |
 | Beim diskriminierenden Spruchband mitgrölen | +20 | −8 |
+| Crew-Mitglied schlägt mit | zusätzlich +5 | zusätzlich −2 |
 | Polizeikontrolle | −30 | 0 |
 
 Jeder weitere bejubelte Treffer innerhalb von fünf Spielsekunden steigert den Bonus um fünf bis maximal 20 Punkte. Eine Kontrolle beendet die Serie. Zu Beginn liegt das Gemeinwohl bei 100. Nach zehn Spielsekunden entrollt die Clique ihr erstes Spruchband in der Mitte des Platzes. Du kannst innerhalb von sieben Sekunden einstimmen oder weitergehen. Im Ticker steht, gegen wen das Banner gerichtet ist. Die fiktiven Episoden greifen Sexismus, Queerfeindlichkeit und Rassismus auf. Bei 75 Gemeinwohlpunkten oder weniger wird ein Tribünenabschnitt gesperrt. Friedliche Fans drehen um und verlassen sichtbar den Vorplatz. Die Regenbogenfahne macht das queerfeindliche Spruchband auf dem Platz erkennbar. Ein Treffer in Sichtweite der Presse wird fotografiert. Die Schlussbilanz zählt die Fotos und die umgekehrten Fans. Das Spiel zitiert die Parolen nicht. Vorfälle unterbrechen die Übertragung des fiktiven Fanradios. Sich überschneidende Unterbrechungen zählen in der Bilanz nur einmal.

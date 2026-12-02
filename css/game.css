@@ -187,3 +187,29 @@ body[data-mode="play"] .ticker {
 @media (max-width: 650px) {
   body[data-mode="end"] .field { min-height: 335px; }
 }
+
+.crew-counter { display: none; }
+
+body:is([data-mode="play"], [data-mode="paused"]) .crew-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  color: #ffd13d;
+  letter-spacing: .03em;
+}
+
+.crew-feedback { border-color: #ffd13d; }
+.crew-feedback::before {
+  content: "CREW";
+  align-self: center;
+  font-size: .58em;
+  letter-spacing: .05em;
+}
+
+@media (max-width: 430px) {
+  body:is([data-mode="play"], [data-mode="paused"]) .bar strong {
+    font-size: 10px;
+    letter-spacing: .06em;
+  }
+  body:is([data-mode="play"], [data-mode="paused"]) .bar strong span { display: none; }
+}

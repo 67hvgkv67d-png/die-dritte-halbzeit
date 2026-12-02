@@ -99,3 +99,26 @@ test('Zuschauer verwenden unabhängig vom Aussehen dieselben Trefferregeln',()=>
     assert.equal(spectator.style,style);
   }
 });
+
+test('Crew rekrutiert einmal, folgt und schlägt nur bei einer passenden Aktion mit',()=>{
+  const s=quiet();
+  const member=s.people.find(n=>n.role==='ultra');
+  const guest=s.people.find(n=>n.role==='gast');
+  Object.assign(member,{x:s.player.x-10,y:s.player.y});
+  Match.step(s,.01,idle);
+  assert.equal(s.crew.length,1);
+  const oldX=member.x;
+  for(let i=0;i<60;i++)Match.step(s,.01,{...idle,x:1});
+  assert.equal(s.crew.length,1);
+  assert(member.x>oldX+10);
+  Object.assign(guest,{x:s.player.x+1,y:s.player.y});
+  Match.step(s,.01,idle);
+  assert.equal(s.assists,0);
+  assert.equal(s.good,100);
+  Match.step(s,.01,act);
+  assert.equal(s.assists,1);
+  assert.equal(s.hurt,1);
+  assert.equal(s.good,91);
+  assert.equal(s.rep,35);
+  assert(member.swing>0);
+});

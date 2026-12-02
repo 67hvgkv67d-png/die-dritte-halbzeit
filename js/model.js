@@ -10,15 +10,19 @@ const Match = (() => {
   }
   function create(){
     const crowd=roles.map(person);
+    crowd.push(person('ultra',crowd.length));
+    const crewCandidates=crowd.filter(n=>n.role==='ultra');
+    const meetupPositions=[[289,194],[437,239],[193,252]];
+    crewCandidates.forEach((n,i)=>{[n.x,n.y]=meetupPositions[i];});
     const spectators=[
       {x:347,y:179,flag:true,style:3},
       {x:391,y:191,hijab:true,style:1},
       {x:405,y:176,wheelchair:true,style:2}
     ];
-    spectators.forEach((traits,i)=>crowd.push({...person('zuschauer',roles.length+i),...traits}));
-    const openingPositions=[[282,232],[360,213],[330,258],[289,194]];
+    spectators.forEach((traits,i)=>crowd.push({...person('zuschauer',roles.length+1+i),...traits}));
+    const openingPositions=[[282,232],[360,213],[330,258]];
     openingPositions.forEach(([x,y],i)=>Object.assign(crowd[i],{x,y}));
-    return {player:{...person('spieler',0),x:318,y:219},people:crowd,
+    return {player:{...person('spieler',0),x:318,y:219},people:crowd,crew:[],assists:0,
       rep:0,good:100,heat:0,checks:0,hurt:0,remaining:60,elapsed:0,cool:0,
       swing:0,swingAngle:0,combo:0,comboTime:0,bestCombo:0,blockClosed:false,departed:0,photos:0,bannerTopic:0,shake:0,grace:0,radio:0,silence:0,banner:0,banners:0,nextBanner:10,ticker:8,fx:[],over:false,events:[]};
   }
@@ -30,17 +34,45 @@ const Match = (() => {
     p.walk+=Math.hypot(x,y)/len*dt*speed*.12;
   }
   function message(s,kind,line){s.events.push({kind,line});}
+  function updateCrew(s,dt){
+    const player=s.player;
+    for(const n of s.people){
+      if(n.role!=='ultra'||n.crewSlot!==undefined||n.away||dist(n,player)>18)continue;
+      n.crewSlot=s.crew.length;
+      s.crew.push(n);
+      message(s,'crew','Crew +1. Ein Hooligan schließt sich dir an.');
+    }
+    const heading=player.heading||0;
+    for(const n of s.crew){
+      n.swing=Math.max(0,(n.swing||0)-dt);
+      const flank=[-.75,.75,0][n.crewSlot];
+      const spacing=n.crewSlot===2?40:29;
+      const x=clamp(player.x-Math.cos(heading+flank)*spacing,8,632)-n.x;
+      const y=clamp(player.y-Math.sin(heading+flank)*spacing,158,294)-n.y;
+      const distance=Math.hypot(x,y);
+      if(distance>3)move(n,x,y,Math.min(115,distance*10),dt);
+    }
+  }
   function strike(s){
     s.cool=.46;s.swing=.3;
     const p=s.player;
-    const n=s.people.filter(n=>!n.away && !n.departed && ['passant','gast','fan','ultra','zuschauer'].includes(n.role) && dist(p,n)<29)
+    const n=s.people.filter(n=>!n.away && !n.departed && n.crewSlot===undefined && ['passant','gast','fan','ultra','zuschauer'].includes(n.role) && dist(p,n)<29)
       .sort((a,b)=>dist(p,a)-dist(p,b))[0];
     s.swingAngle=n?Math.atan2(n.y-p.y,n.x-p.x):p.heading||0;
     if(!n){message(s,'swing','');return;}
     p.face=Math.sign(n.x-p.x)||p.face;
     n.recoilX=Math.cos(s.swingAngle);
     n.recoilY=Math.sin(s.swingAngle);
-    const score=n.role==='gast'?25:10, loss=n.role==='gast'?7:5;
+    const assistant=s.crew.filter(member=>dist(member,n)<42)
+      .sort((a,b)=>dist(a,n)-dist(b,n))[0];
+    if(assistant){
+      assistant.swing=.3;
+      assistant.swingAngle=Math.atan2(n.y-assistant.y,n.x-assistant.x);
+      assistant.face=Math.cos(assistant.swingAngle)<0?-1:1;
+      s.assists++;
+    }
+    const score=(n.role==='gast'?25:10)+(assistant?5:0);
+    const loss=(n.role==='gast'?7:5)+(assistant?2:0);
     s.rep+=score;s.good=Math.max(0,s.good-loss);s.hurt++;
     s.heat=Math.min(5,s.heat+1);s.shake=.22;n.away=3;s.silence=4;
     const cheers=s.people.some(other=>other!==n && other.role==='ultra' && !other.away && dist(p,other)<75);
@@ -51,7 +83,7 @@ const Match = (() => {
     }
     const bonus=cheers?5*Math.min(s.combo,4):0;
     s.rep+=bonus;
-    s.fx.push({x:n.x,y:n.y-19,gain:score+bonus,loss,life:.95,impact:true});
+    s.fx.push({x:n.x,y:n.y-19,gain:score+bonus,loss,life:.95,impact:true,assist:!!assistant});
     const applause=s.combo>1?s.combo+'× Beifall in Folge.':'Die Clique klatscht.';
     const photographer=s.people.find(other=>other.role==='presse'&&dist(n,other)<64);
     if(photographer){
@@ -69,6 +101,7 @@ const Match = (() => {
     if(s.silence)s.radio+=dt;
     if(Math.hypot(input.x,input.y)>.1)s.player.heading=Math.atan2(input.y,input.x);
     move(s.player,input.x,input.y,88,dt);
+    updateCrew(s,dt);
     // Das Spruchband ist eine befristete Gruppenentscheidung an einem fiktiven Ort.
     if(s.elapsed>=s.nextBanner){
       s.nextBanner+=18;s.banner=7;
@@ -92,7 +125,7 @@ const Match = (() => {
       message(s,'ticker','Teilweise Blocksperre. Friedliche Fans drehen um.');
     }
     for(const n of s.people){
-      if(n.departed)continue;
+      if(n.departed||n.crewSlot!==undefined)continue;
       if(n.leaving && !n.away){
         const direction=n.exitDirection??=(n.x<320?-1:1);
         move(n,direction,0,85,dt);
