@@ -14,8 +14,10 @@ const Sound=(()=>{
     osc.start();osc.stop(t+d+.01);
   }
   function fx(o,k){if(!o.effects)return;
-    const v={hit:[150,42,.13,'square'],swing:[100,56,.07,'triangle'],check:[390,710,.26,'sawtooth'],chor:[168,195,.25,'triangle'],banner:[440,330,.18,'square']}[k];
+    const v={hit:[204,45,.18,'square'],cheer:[230,45,.18,'square'],swing:[100,56,.07,'triangle'],check:[390,710,.26,'sawtooth'],chor:[168,195,.25,'triangle'],banner:[440,330,.18,'square']}[k];
     if(v)tone(o,...v,.08);
+    if(k==='hit'||k==='cheer')tone(o,82,39,.2,'triangle',.24);
+    if(k==='cheer')tone(o,485,720,.16,'triangle',.075);
   }
   function music(o,t){if(t<next)return;next=t+.25;
     if(o.music){const n=[110,165,220,196,110,147,165,123][beat%8];tone(o,n,n,.14,'triangle',.11);}

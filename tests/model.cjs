@@ -47,3 +47,26 @@ test('Dritte Kontrolle beendet die Runde',()=>{
   for(let i=0;i<3;i++){s.heat=1;s.grace=0;Object.assign(cop,{x:s.player.x,y:s.player.y});Match.step(s,.01,idle);}
   assert.equal(s.checks,3);assert.equal(s.rep,-90);assert.equal(s.over,true);assert(s.remaining>59);
 });
+
+test('Bejubelte Treffer bauen eine Serie auf, die eine Kontrolle beendet',()=>{
+  const s=quiet();
+  const first=s.people.find(n=>n.role==='passant');
+  const second=s.people.find(n=>n.role==='gast');
+  const ultra=s.people.find(n=>n.role==='ultra');
+  Object.assign(ultra,{x:s.player.x+45,y:s.player.y});
+  Object.assign(first,{x:s.player.x+14,y:s.player.y});
+  Match.step(s,.01,act);
+  for(let i=0;i<50;i++)Match.step(s,.01,idle);
+  Object.assign(ultra,{x:s.player.x+45,y:s.player.y});
+  Object.assign(second,{x:s.player.x+14,y:s.player.y});
+  Match.step(s,.01,act);
+  assert.equal(s.rep,50);
+  assert.equal(s.good,88);
+  assert.equal(s.bestCombo,2);
+  const cop=s.people.find(n=>n.role==='polizei');
+  Object.assign(cop,{x:s.player.x,y:s.player.y});
+  Match.step(s,.01,idle);
+  assert.equal(s.checks,1);
+  assert.equal(s.comboTime,0);
+  assert.equal(s.bestCombo,2);
+});

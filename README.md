@@ -4,7 +4,7 @@
 
 ## Starten
 
-Auf dem Mac den Projektordner vollständig behalten und **index.html** per Doppelklick im Browser öffnen. Auf einem Smartphone die statisch gehostete Spieladresse im Browser öffnen. Im Hochformat folgt die Kamera der Spielfigur. Richtung und Aktion lassen sich mit zwei Fingern gleichzeitig halten.
+Auf dem Mac den Projektordner vollständig behalten und **index.html** per Doppelklick im Browser öffnen. Auf einem Smartphone die statisch gehostete Spieladresse im Browser öffnen. Während der Runde füllt der Vorplatz den Browserbereich. Ziehe links am virtuellen Joystick und tippe rechts mit dem zweiten Finger auf Aktion.
 
 Für einen Test am Handy im selben WLAN kann ein Rechner mit Python im Projektordner vorübergehend `python3 -m http.server 8000` ausführen. Auf dem Handy `http://<LAN-IP-des-Rechners>:8000/` öffnen. Strg+C beendet die Freigabe. Der Server liefert die statischen Dateien aus. Die Simulation läuft vollständig auf dem jeweiligen Gerät.
 
@@ -12,10 +12,10 @@ Für einen Test am Handy im selben WLAN kann ein Rechner mit Python im Projektor
 
 Der gelbe Pfeil markiert deine Figur. Bewege dich zwischen Gästefans mit gestreiften Trikots, friedlichen Heimfans, Passanten, Clique, Presse, Ordnern und Polizeifiguren. Der Vorplatz ist frei erfunden. Eine Runde umfasst 60 Spielsekunden oder drei Kontrollen.
 
-| Eingabe | Bewegung | Comic-Rempler / beim Spruchband mitgrölen | Pause / weiter |
+| Eingabe | Bewegung | Schaumstoffkeule / beim Spruchband mitgrölen | Pause / weiter |
 | --- | --- | --- | --- |
 | Tastatur | WASD oder Pfeile | Leertaste | P oder Escape |
-| Handy | Bildschirm-Steuerkreuz | Aktion | Pause |
+| Handy | Virtueller Joystick | Aktion | Pause |
 | Standard-Gamepad | Linker Stick oder Steuerkreuz | Unterer Aktionsknopf (A / Kreuz) | Start / Menü |
 
 Im Start- und Abschlussmenü startet auch der untere Gamepad-Knopf eine Runde. Der Browser muss den Controller erkennen. Für Controller auf Mobilgeräten ist eine HTTPS-Spieladresse sinnvoll. Beim Fensterwechsel pausiert das Spiel. Einstellungen umfassen Tastenbelegung, Spieltempo, Lautstärke, Musik, Effekte, Erschütterungen und Trefferstern. Bei doppelter Tastenbelegung tauschen die beiden Aktionen ihre Tasten. Einstellungen bleiben lokal gespeichert, soweit der Browser dies erlaubt.
@@ -24,13 +24,13 @@ Im Start- und Abschlussmenü startet auch der untere Gamepad-Knopf eine Runde. D
 
 | Geschehen | Szenereputation | Gemeinwohl |
 | --- | ---: | ---: |
-| Comic-Rempler gegen einen Gästefan | +25 | −7 |
-| Anderer gewerteter Comic-Rempler | +10 | −5 |
-| Cliquenmitglied bejubelt den Treffer | zusätzlich +5 | im Treffer enthalten |
+| Comic-Treffer gegen einen Gästefan | +25 | −7 |
+| Anderer gewerteter Comic-Treffer | +10 | −5 |
+| Cliquenmitglied bejubelt den Treffer | zusätzlich +5 bis +20 | im Treffer enthalten |
 | Beim diskriminierenden Spruchband mitgrölen | +20 | −8 |
 | Polizeikontrolle | −30 | 0 |
 
-Zu Beginn liegt das Gemeinwohl bei 100. Nach zehn Spielsekunden entrollt die Clique ihr erstes Spruchband in der Mitte des Platzes. Du kannst innerhalb von sieben Sekunden einstimmen oder weitergehen. Im Ticker steht, gegen wen das Banner gerichtet ist. Die fiktiven Episoden greifen Sexismus und Queerfeindlichkeit auf. Das Spiel zitiert die Parolen nicht. Vorfälle unterbrechen die Übertragung des fiktiven Fanradios. Sich überschneidende Unterbrechungen zählen in der Bilanz nur einmal.
+Jeder weitere bejubelte Treffer innerhalb von fünf Spielsekunden steigert den Bonus um fünf bis maximal 20 Punkte. Eine Kontrolle beendet die Serie. Zu Beginn liegt das Gemeinwohl bei 100. Nach zehn Spielsekunden entrollt die Clique ihr erstes Spruchband in der Mitte des Platzes. Du kannst innerhalb von sieben Sekunden einstimmen oder weitergehen. Im Ticker steht, gegen wen das Banner gerichtet ist. Die fiktiven Episoden greifen Sexismus und Queerfeindlichkeit auf. Das Spiel zitiert die Parolen nicht. Vorfälle unterbrechen die Übertragung des fiktiven Fanradios. Sich überschneidende Unterbrechungen zählen in der Bilanz nur einmal.
 
 Am Sendewagen arbeiten eine Reporterin mit Kopftuch und eine Kollegin im Rollstuhl. Sie gehören zum Alltag dieses Spieltags. Die Regeln bewerten Handlungen und Spielrollen. Ermittlungen, Behinderung, Religion und Geschlecht liefern keine persönlichen Trefferboni. Fahndung reicht von null bis fünf. Die satirischen Polizeifiguren wechseln zwischen Streife, Ignorieren und Verfolgung.
 

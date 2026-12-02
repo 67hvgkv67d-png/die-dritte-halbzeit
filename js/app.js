@@ -6,7 +6,9 @@
   let opt={speed:1,volume:55,mute:false,music:true,effects:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,flash:false,keys:{...defaults}};
   try{const saved=JSON.parse(localStorage.getItem('halbzeit.v1'));if(saved)opt={...opt,...saved,keys:{...defaults,...saved.keys}};}catch{}
   const save=()=>{try{localStorage.setItem('halbzeit.v1',JSON.stringify(opt));}catch{}};
-  const held=new Set(),touch=new Map();
+  const held=new Set(),actionPointers=new Set();
+  const stick=$('stick'),action=$('action');
+  let stickPointer=null,stickX=0,stickY=0;
   let state=Match.create(),mode='menu',last=0,binding='',prevStart=false,prevAction=false,queuedHit=false;
   const label=k=>({Space:'Leertaste',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}[k]||k.replace(/^Key|^Digit/,''));
   function labels(){
@@ -17,7 +19,7 @@
     $('mute').textContent=opt.mute?'♪ Ton aus':'♪ Ton an';
   }
   function change(m){
-    mode=m;queuedHit=false;held.clear();touch.clear();document.body.dataset.mode=m;
+    mode=m;queuedHit=false;held.clear();resetStick();actionPointers.clear();document.body.dataset.mode=m;
     $('pause').disabled=m==='menu'||m==='end';$('pause').textContent=m==='paused'?'▶ Weiter':'Ⅱ Pause';
     const panel=$('panel');panel.replaceChildren();
     function el(tag,txt){const e=document.createElement(tag);e.textContent=txt;panel.append(e);return e;}
@@ -27,14 +29,14 @@
     el('h2',m==='end'?'Spieltag beendet.':m==='paused'?'Pause.':'Stadionvorplatz');
     if(m==='end'){
       const dl=el('dl','');
-      for(const [k,v] of Object.entries({'Szenereputation':state.rep,'Gemeinwohl':state.good,'Geschädigte Personen':state.hurt,'Polizeikontrollen':state.checks,'Mitgegrölt':state.banners+' ×','Fanradio stumm':Math.round(state.radio)+' s','Vereinsimage':state.good===100?'intakt':state.good>65?'angekratzt':'desolat','Sportlicher Beitrag':'0 Tore'})){
+      for(const [k,v] of Object.entries({'Szenereputation':state.rep,'Gemeinwohl':state.good,'Geschädigte Personen':state.hurt,'Polizeikontrollen':state.checks,'Mitgegrölt':state.banners+' ×','Längste Beifallsserie':state.bestCombo+' ×','Fanradio stumm':Math.round(state.radio)+' s','Vereinsimage':state.good===100?'intakt':state.good>65?'angekratzt':'desolat','Sportlicher Beitrag':'0 Tore'})){
         const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);
       }
     }else el('p',m==='paused'?'Der Spieltag wartet.':'Deine Clique zählt Respekt. Der Vorplatz zahlt.');
     const b=el('button',m==='end'?'↻ Neuer Spieltag':m==='paused'?'▶ Weiterspielen':'▶ Spiel starten');b.className='primary';b.onclick=m==='paused'?()=>change('play'):start;
     if(m==='end'||m==='paused')b.focus({preventScroll:true});
   }
-  function start(){Sound.enable();Sound.reset();state=Match.create();change('play');Sound.announce(opt);$('news').textContent='Du trägst den gelben Pfeil. Aktion in der Nähe löst einen Comic-Rempler aus.';}
+  function start(){Sound.enable();Sound.reset();state=Match.create();change('play');Sound.announce(opt);$('news').textContent='Du trägst den gelben Pfeil. Mit Aktion schwingst du die Schaumstoffkeule.';}
   function pause(){if(dialog.open)return;if(mode==='play')change('paused');else if(mode==='paused')change('play');}
   $('pause').onclick=pause;
   $('mute').onclick=()=>{Sound.enable();opt.mute=!opt.mute;if(opt.mute)Sound.stopSpeech();save();labels();};
@@ -49,7 +51,7 @@
     }
     for(const [k,name] of Object.entries(names)){const b=document.createElement('button');b.type='button';b.textContent=label(opt.keys[k]);b.onclick=()=>{binding=k;renderFields();};if(binding===k)b.textContent='Taste drücken …';row(name,b);}
   }
-  $('opts').onclick=()=>{if(mode==='play')change('paused');binding='';renderFields();dialog.showModal();};
+  $('opts').onclick=$('game-opts').onclick=()=>{if(mode==='play')change('paused');binding='';renderFields();dialog.showModal();};
   dialog.onclose=()=>{binding='';save();labels();};
   window.addEventListener('keydown',e=>{
     if(dialog.open){
@@ -64,10 +66,46 @@
   window.addEventListener('keyup',e=>held.delete(e.code));
   // Safari kann bei längerem Drücken ein Kontextmenü auslösen.
   $('touch').addEventListener('contextmenu', event => event.preventDefault());
-  for(const b of document.querySelectorAll('[data-d]')){
-    b.setAttribute('aria-label',names[b.dataset.d]);b.onpointerdown=e=>{if(mode!=='play')return;e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.d);if(b.dataset.d==='hit')queuedHit=true;};
-    b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>touch.delete(e.pointerId);
+  function positionStick(event){
+    const box=stick.getBoundingClientRect();
+    const radius=box.width*.28;
+    const dx=event.clientX-box.left-box.width/2;
+    const dy=event.clientY-box.top-box.height/2;
+    const distance=Math.hypot(dx,dy);
+    const scale=Math.max(radius,distance);
+    stickX=distance<radius*.1?0:dx/scale;
+    stickY=distance<radius*.1?0:dy/scale;
+    stick.style.setProperty('--stick-x',stickX*radius+'px');
+    stick.style.setProperty('--stick-y',stickY*radius+'px');
   }
+  function resetStick(){
+    stickPointer=null;
+    stickX=stickY=0;
+    stick.style.removeProperty('--stick-x');
+    stick.style.removeProperty('--stick-y');
+  }
+  stick.onpointerdown=event=>{
+    if(mode!=='play'||stickPointer!==null||event.button!==0)return;
+    event.preventDefault();
+    stickPointer=event.pointerId;
+    stick.setPointerCapture(stickPointer);
+    positionStick(event);
+  };
+  stick.onpointermove=event=>{if(event.pointerId===stickPointer)positionStick(event);};
+  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=event=>{
+    if(event.pointerId===stickPointer)resetStick();
+  };
+  action.onpointerdown=event=>{
+    if(mode!=='play'||event.button!==0)return;
+    event.preventDefault();
+    action.setPointerCapture(event.pointerId);
+    actionPointers.add(event.pointerId);
+    queuedHit=true;
+  };
+  action.onpointerup=action.onpointercancel=action.onlostpointercapture=event=>{
+    actionPointers.delete(event.pointerId);
+  };
+  action.onclick=event=>{if(mode==='play'&&event.detail===0)queuedHit=true;};
   const hide=()=>{if(mode==='play')change('paused');};window.addEventListener('blur',hide);document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();});
   function frame(t){
     const dt=Math.min(.06,(t-last)/1000);last=t;
@@ -77,15 +115,15 @@
     prevStart=ps;prevAction=pa;
     if(mode==='play'){
       const arrows={up:'ArrowUp',left:'ArrowLeft',right:'ArrowRight',down:'ArrowDown'};
-      const down=k=>held.has(opt.keys[k])||(arrows[k]&&!Object.values(opt.keys).includes(arrows[k])&&held.has(arrows[k]))||Array.from(touch.values()).includes(k);
+      const down=k=>held.has(opt.keys[k])||(arrows[k]&&!Object.values(opt.keys).includes(arrows[k])&&held.has(arrows[k]));
       const axis=i=>Math.abs(pad?.axes[i]||0)>.18?pad.axes[i]:0;
-      const x=Number(!!down('right'))-Number(!!down('left'))+axis(0)+Number(btn(15))-Number(btn(14));
-      const y=Number(!!down('down'))-Number(!!down('up'))+axis(1)+Number(btn(13))-Number(btn(12));
-      Match.step(state,dt*opt.speed,{x,y,hit:down('hit')||queuedHit||pa});queuedHit=false;
+      const x=Number(!!down('right'))-Number(!!down('left'))+stickX+axis(0)+Number(btn(15))-Number(btn(14));
+      const y=Number(!!down('down'))-Number(!!down('up'))+stickY+axis(1)+Number(btn(13))-Number(btn(12));
+      Match.step(state,dt*opt.speed,{x,y,hit:down('hit')||queuedHit||actionPointers.size>0||pa});queuedHit=false;
       for(const e of state.events){if(e.line)$('news').textContent=e.line;Sound.fx(opt,e.kind);}
       Sound.music(opt,state.elapsed);if(state.over)change('end');
     }
-    Art.draw(canvas,state,opt,mode!=='menu');
+    Art.draw(canvas,state,opt,mode!=='menu',mode==='play'||mode==='paused');
     $('rep').textContent=(state.rep<0?'−':'')+String(Math.abs(state.rep)).padStart(3,'0');$('good').textContent=state.good;
     $('heat').textContent='★'.repeat(state.heat)+'☆'.repeat(5-state.heat);$('heat').setAttribute('aria-label',state.heat+' von 5');
     const sec=Math.ceil(state.remaining);$('time').textContent=sec===60?'01:00':'00:'+String(sec).padStart(2,'0');

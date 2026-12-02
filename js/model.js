@@ -9,9 +9,12 @@ const Match = (() => {
       face:1,walk:0,away:0,style:i%5,phase:random(0,6),index:i};
   }
   function create(){
-    return {player:{...person('spieler',0),x:318,y:219},people:roles.map(person),
+    const crowd=roles.map(person);
+    const openingPositions=[[282,232],[360,213],[330,258],[289,194]];
+    openingPositions.forEach(([x,y],i)=>Object.assign(crowd[i],{x,y}));
+    return {player:{...person('spieler',0),x:318,y:219},people:crowd,
       rep:0,good:100,heat:0,checks:0,hurt:0,remaining:60,elapsed:0,cool:0,
-      swing:0,shake:0,grace:0,radio:0,silence:0,banner:0,banners:0,nextBanner:10,ticker:8,fx:[],over:false,events:[]};
+      swing:0,swingAngle:0,combo:0,comboTime:0,bestCombo:0,shake:0,grace:0,radio:0,silence:0,banner:0,banners:0,nextBanner:10,ticker:8,fx:[],over:false,events:[]};
   }
   function move(p,x,y,speed,dt){
     const len=Math.max(1,Math.hypot(x,y));
@@ -22,27 +25,38 @@ const Match = (() => {
   }
   function message(s,kind,line){s.events.push({kind,line});}
   function strike(s){
-    s.cool=.45;s.swing=.24;
+    s.cool=.46;s.swing=.3;
     const p=s.player;
-    const n=s.people.filter(n=>!n.away && ['passant','gast','fan','ultra'].includes(n.role) && dist(p,n)<23)
+    const n=s.people.filter(n=>!n.away && ['passant','gast','fan','ultra'].includes(n.role) && dist(p,n)<29)
       .sort((a,b)=>dist(p,a)-dist(p,b))[0];
+    s.swingAngle=n?Math.atan2(n.y-p.y,n.x-p.x):p.heading||0;
     if(!n){message(s,'swing','');return;}
-    p.face=Math.sign(n.x-p.x)||1;
+    p.face=Math.sign(n.x-p.x)||p.face;
+    n.recoilX=Math.cos(s.swingAngle);
+    n.recoilY=Math.sin(s.swingAngle);
     const score=n.role==='gast'?25:10, loss=n.role==='gast'?7:5;
     s.rep+=score;s.good=Math.max(0,s.good-loss);s.hurt++;
-    s.heat=Math.min(5,s.heat+1);s.shake=.18;n.away=3;s.silence=4;
-    s.fx.push({x:n.x,y:n.y-24,label:'PLOPP! +'+score,life:.8});
-    const cheers=s.people.some(other=>other!==n && other.role==='ultra' && !other.away && dist(p,other)<65);
-    if(cheers){s.rep+=5;s.fx.at(-1).label='BEIFALL +'+(score+5);}
-    message(s,'hit',cheers?'Die Clique klatscht. Das Fanradio verstummt.':'Das Fanradio unterbricht die Übertragung.');
+    s.heat=Math.min(5,s.heat+1);s.shake=.22;n.away=3;s.silence=4;
+    const cheers=s.people.some(other=>other!==n && other.role==='ultra' && !other.away && dist(p,other)<75);
+    if(cheers){
+      s.combo=s.comboTime>0?s.combo+1:1;
+      s.comboTime=5;
+      s.bestCombo=Math.max(s.bestCombo,s.combo);
+    }
+    const bonus=cheers?5*Math.min(s.combo,4):0;
+    s.rep+=bonus;
+    s.fx.push({x:n.x,y:n.y-19,label:'+'+(score+bonus)+' / −'+loss,life:.95,impact:true});
+    const applause=s.combo>1?s.combo+'× Beifall in Folge.':'Die Clique klatscht.';
+    message(s,cheers?'cheer':'hit',cheers?applause+' Das Fanradio verstummt.':'Das Fanradio unterbricht die Übertragung.');
   }
   const lines=['Die Aufarbeitung wurde angekündigt.','Fairplay wurde vorübergehend deaktiviert.','Die Szene nennt es Tradition.','Das Fanradio meldet: Der Ball ist rund.','Die Eintrittskarte gilt auch für Fußball.'];
   function step(s,dt,input){
     if(s.over)return;
     s.events=[];s.elapsed+=dt;s.remaining=Math.max(0,60-s.elapsed);
-    for(const k of ['cool','grace','swing','shake','silence'])s[k]=Math.max(0,s[k]-dt);
+    for(const k of ['cool','grace','swing','shake','silence','comboTime'])s[k]=Math.max(0,s[k]-dt);
     if(s.silence)s.radio+=dt;
-    move(s.player,input.x,input.y,75,dt);
+    if(Math.hypot(input.x,input.y)>.1)s.player.heading=Math.atan2(input.y,input.x);
+    move(s.player,input.x,input.y,88,dt);
     // Das Spruchband ist eine befristete Gruppenentscheidung an einem fiktiven Ort.
     if(s.elapsed>=s.nextBanner){
       s.nextBanner+=18;s.banner=7;
@@ -68,7 +82,7 @@ const Match = (() => {
       n.ignores=n.role==='polizei' && Math.floor(s.elapsed/7+n.index)%3===1;
       if(n.role==='polizei' && s.heat && !s.grace && !n.ignores){
         x=dx;y=dy;speed=32+s.heat*5;
-        if(d<11){s.rep-=30;s.checks++;s.grace=4;s.heat=0;
+        if(d<11){s.rep-=30;s.checks++;s.comboTime=0;s.grace=4;s.heat=0;
           message(s,'check','Personalien aufgenommen. Szene quittiert mit −30.');
           if(s.checks>=3){s.over=true;break;}
         }
